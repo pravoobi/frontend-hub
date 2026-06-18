@@ -1060,7 +1060,11 @@ function App() {
 
 /* Build a generic starter for problems without an explicit STARTERS entry. */
 function defaultStarter(problem) {
-  const camel = (problem.t || "solve").replace(/[^A-Za-z0-9]+(.)/g, (_, c) => c.toUpperCase()).replace(/^./, c => c.toLowerCase());
+  const camel = (problem.t || "solve")
+    .replace(/[^A-Za-z0-9]+(.)/g, (_, c) => c.toUpperCase())
+    .replace(/[^A-Za-z0-9]/g, "")           // strip any leftover punctuation
+    .replace(/^[0-9]+/, "")                  // identifiers can't start with a digit
+    .replace(/^./, c => c.toLowerCase()) || "solve";
   // Round → default lang
   const lang = (problem.round === "react" || problem.round === "machine" || problem.round === "ui") ? "react" : "js";
 

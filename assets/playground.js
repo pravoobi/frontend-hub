@@ -6,11 +6,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const runBtn = document.querySelector("#pgRun");
   const resetBtn = document.querySelector("#pgReset");
   const clearBtn = document.querySelector("#pgClear");
+  const fullBtn = document.querySelector("#pgFull");
   const exSel = document.querySelector("#pgExamples");
   const langSel = document.querySelector("#pgLang");
   const fnameEl = document.querySelector("#pgFname");
   const previewWrap = document.querySelector("#pgPreviewWrap");
   const consoleArea = document.querySelector("#pgConsole");
+  const playgroundEl = document.querySelector(".playground");
 
   const STARTER_JS = `// Welcome to the JS playground! Press Run ▸ (or Ctrl/Cmd + Enter).
 console.log("hello from the playground");
@@ -499,6 +501,18 @@ ${safe}
   runBtn.addEventListener("click", run);
   clearBtn.addEventListener("click", () => {
     consoleArea.innerHTML = '<div class="placeholder">› cleared.</div>';
+  });
+
+  /* ---------- full-screen toggle ---------- */
+  function setFull(on){
+    playgroundEl.classList.toggle("full", on);
+    document.body.classList.toggle("pg-full", on);
+    if (fullBtn) fullBtn.textContent = on ? "Collapse ⛯" : "Expand ⛶";
+    if (on) edit.focus();
+  }
+  if (fullBtn) fullBtn.addEventListener("click", () => setFull(!playgroundEl.classList.contains("full")));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && playgroundEl.classList.contains("full")) setFull(false);
   });
   resetBtn.addEventListener("click", () => {
     if (!confirm("Reset to the default " + (currentLang === "react" ? "React" : "JS") + " starter?")) return;

@@ -613,6 +613,25 @@ html[data-theme="dark"] .cv-var{background:#2a2710}
   border:1px solid var(--line-strong); border-radius:var(--r-xl); overflow:hidden;
   background:var(--paper); box-shadow:var(--shadow-lg); margin:18px 0;
 }
+
+/* full-screen mode — fixed cover the viewport, editor + output expand */
+.playground.full{
+  position:fixed; inset:0; z-index:1000; margin:0;
+  border-radius:0; border:0; max-width:none;
+  display:flex; flex-direction:column; box-shadow:none;
+}
+.playground.full .pg-body{flex:1 1 auto; min-height:0; min-width:0}
+.playground.full .pg-edit{resize:none; height:100%; min-height:0; max-height:none}
+.playground.full .pg-out{height:100%; min-height:0; max-height:none}
+.playground.full .pg-console{flex:1 1 auto; min-height:0}
+.playground.full .pg-preview-wrap{max-height:60%}
+body.pg-full{overflow:hidden}
+body.pg-full .topbar{display:none}
+.pg-bar .full-hint{
+  font-family:var(--mono); font-size:11px; color:var(--muted);
+  display:none; margin-left:8px;
+}
+.playground.full .pg-bar .full-hint{display:inline}
 .pg-bar{
   display:flex; align-items:center; gap:8px; padding:10px 14px;
   background:var(--paper-2); border-bottom:1px solid var(--line); flex-wrap:wrap;
