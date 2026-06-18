@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fundamentals — runtime.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-root="../">
+
+<header class="topbar">
+  <button class="iconbtn" id="menuBtn" aria-label="Toggle menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="brand" href="../index.html"><span class="glyph">JS</span>runtime<span class="dot">.</span></a>
+  <div class="spacer"></div>
+  <div class="searchwrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input id="topSearch" type="search" placeholder="Filter topics…" autocomplete="off">
+  </div>
+  <button class="iconbtn" id="themeBtn" aria-label="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</header>
+<div class="scrim" id="scrim"></div>
+
+<div class="layout">
+  <aside class="sidebar"><nav id="nav"></nav></aside>
+
+  <main>
+    <section class="section" id="fundamentals">
+      <span class="eyebrow">Track 01 — Fundamentals</span>
+      <h2>JavaScript, from the engine up</h2>
+      <p class="lede">Most bugs and most interview misses come from a shaky model of how the language actually executes. Build that model first: scope, the lifecycle of a variable, closures, <code>this</code>, type coercion, and the event loop.</p>
+    </section>
+
+    <section class="section" id="execution-context">
+      <h3>Execution context &amp; the call stack</h3>
+      <p>Every time a function runs, the engine creates an <strong>execution context</strong> — an internal record holding its variables, its scope chain, and its value of <code>this</code>. Contexts are pushed onto and popped off the <strong>call stack</strong>, a LIFO structure. The bottom is always the global context.</p>
+      <div class="codeblock" data-file="call-stack.js"><pre><code class="language-javascript">function first() {
+  second();
+  console.log("first done");
+}
+function second() {
+  console.log("inside second");
+}
+first();
+// Stack grows: global -> first -> second, then unwinds.</code></pre></div>
+      <div class="callout out"><span class="clab">Console</span>inside second
+first done</div>
+      <div class="callout namaste">
+        <span class="nlab"><span class="badge">NJS</span> Namaste JavaScript · Ep 1–2</span>
+        <span class="ntitle">Execution context &amp; the call stack</span>
+        <ul>
+          <li>Everything in JS happens inside an <em>execution context</em>: a <strong>memory component</strong> (variable environment) + a <strong>code component</strong> (the thread of execution, one line at a time).</li>
+          <li>JS is <em>synchronous and single-threaded</em>: one command at a time.</li>
+          <li>Every function call creates a new EC pushed onto the call stack. The bottom is always the Global EC.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="hoisting">
+      <h3>Hoisting &amp; the two-phase model</h3>
+      <p>Execution happens in two phases. In the <strong>creation phase</strong>, the engine scans the scope and allocates memory: <code>function</code> declarations are stored whole, <code>var</code> is initialised to <code>undefined</code>, and <code>let</code>/<code>const</code> are registered but left <em>uninitialised</em> — the <strong>Temporal Dead Zone</strong>. Only in the <strong>execution phase</strong> are values assigned line by line.</p>
+      <div class="diagram"><div class="hoist">
+        <div class="phase"><h5>1 — Creation phase</h5><div class="rows">
+          <div><span class="hl">greet</span> = ƒ() {…}</div>
+          <div><span class="hl">count</span> = <span class="u">undefined</span> &nbsp;<span style="color:var(--muted)">// var</span></div>
+          <div><span class="hl">total</span> = <span class="u">&lt;TDZ&gt;</span> &nbsp;<span style="color:var(--muted)">// let</span></div>
+        </div></div>
+        <div class="phase"><h5>2 — Execution phase</h5><div class="rows">
+          <div>greet() &nbsp;<span style="color:var(--ok)">✓ callable</span></div>
+          <div>count = 10</div>
+          <div>total = 99</div>
+        </div></div>
+      </div></div>
+      <div class="codeblock" data-file="hoisting.js"><pre><code class="language-javascript">greet();              // ✓ "hi" — function declarations are fully hoisted
+console.log(count);   // undefined — var is hoisted but not its value
+console.log(total);   // ✗ ReferenceError — total is in the TDZ
+
+function greet() { console.log("hi"); }
+var count = 10;
+let total = 99;</code></pre></div>
+      <div class="callout gotcha"><span class="clab">Gotcha</span>The TDZ is why <code>let</code>/<code>const</code> feel "not hoisted" — they <em>are</em> hoisted, but accessing them before declaration throws instead of returning <code>undefined</code>.</div>
+      <div class="callout namaste">
+        <span class="nlab"><span class="badge">NJS</span> Namaste JavaScript · Ep 3–4, 8–9</span>
+        <span class="ntitle">Hoisting, TDZ &amp; block scope</span>
+        <ul>
+          <li>Hoisting isn't magic — it's the side-effect of the memory phase running before the code phase.</li>
+          <li><strong>TDZ</strong> = the gap between a <code>let</code>/<code>const</code> being hoisted and its first assignment. Touching it throws <code>ReferenceError: Cannot access 'a' before initialization</code>.</li>
+          <li>Three error families: <code>ReferenceError</code> (TDZ or never declared), <code>SyntaxError</code> (redeclaration / missing const initializer), <code>TypeError</code> (assignment to const).</li>
+          <li><strong>Block scope</strong>: <code>let</code>/<code>const</code> live in a separate block memory; <code>var</code> ignores blocks. Shadowing <code>var</code> mutates the outer; shadowing with <code>let</code> doesn't.</li>
+          <li>Prefer <code>const</code>, then <code>let</code>, avoid <code>var</code>. Declare at the top of the scope to shrink the TDZ.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="scope-closures">
+      <h3>Scope chains &amp; closures</h3>
+      <p>A <strong>closure</strong> is a function bundled with references to the variables in scope where it was <em>defined</em> — not where it is called. Functions remember their birthplace. This single mechanism powers data privacy, function factories, memoization, and most React hooks.</p>
+
+      <div class="closure-vis" id="closureVis">
+        <div class="cv-stage">
+          <div class="cv-outer">
+            <div class="cv-var">
+              <span class="cv-name"><code>let count</code></span>
+              <span class="cv-val" id="cvVal">0</span>
+            </div>
+            <div class="cv-inner">
+              <div class="cv-fn" data-fn="inc"><span><code>inc()</code> { return ++count; }</span><span class="cv-ref">↑ closes over count</span></div>
+              <div class="cv-fn" data-fn="get"><span><code>get()</code> { return count; }</span><span class="cv-ref">↑ closes over count</span></div>
+            </div>
+          </div>
+          <div class="cv-side">
+            <div class="cv-controls">
+              <button class="el-btn primary" id="cvInc" type="button">c.inc()</button>
+              <button class="el-btn" id="cvGet" type="button">c.get()</button>
+              <button class="el-btn" id="cvReset" type="button">Reset</button>
+            </div>
+            <div class="cv-note" id="cvNote"><b>Why this matters:</b> <code>counter()</code> has long returned, yet <code>count</code> is still alive — kept by the closure over <code>inc</code>/<code>get</code>.</div>
+            <div class="cv-console"><span class="lab">trace</span><div id="cvOut"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="codeblock" data-file="closure.js"><pre><code class="language-javascript">function counter() {
+  let count = 0;                 // private — survives after counter() returns
+  return {
+    inc() { return ++count; },
+    get() { return count; },
+  };
+}
+const c = counter();
+c.inc(); c.inc();
+c.get();   // 2 — `count` is alive, closed over by the returned methods</code></pre></div>
+      <div class="callout gotcha"><span class="clab">Classic interview bug</span>A <code>var</code> loop shares one binding, so async callbacks all see the final value. <code>let</code> creates a fresh binding per iteration.<br><br><code>for (var i=0;i&lt;3;i++) setTimeout(()=&gt;console.log(i))</code> logs <code>3 3 3</code>.<br><code>for (let i=0;i&lt;3;i++) setTimeout(()=&gt;console.log(i))</code> logs <code>0 1 2</code>.</div>
+      <div class="callout namaste">
+        <span class="nlab"><span class="badge">NJS</span> Namaste JavaScript · Ep 7, 10–12</span>
+        <span class="ntitle">Lexical environment, scope chain &amp; closures</span>
+        <ul>
+          <li><em>Lexical environment</em> = local memory + reference to the parent's lexical env. The hop-by-hop walk up parents is the scope chain.</li>
+          <li>A closure is a function bundled with its lexical scope. When a function is returned from its parent, the parent's scope is kept alive purely because the closure references it.</li>
+          <li>Closures power: module pattern, currying, memoize, data privacy, the setTimeout/event-handler pattern.</li>
+          <li>Long-lived closures hold memory — possible leak source if you cache big objects.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="this-binding">
+      <h3>The <code>this</code> keyword</h3>
+      <p><code>this</code> is decided by <em>how a function is called</em>, not where it is written — with one exception: arrow functions, which capture <code>this</code> lexically. Priority order: <strong>new</strong>, explicit (<code>call</code>/<code>apply</code>/<code>bind</code>), implicit (the object before the dot), default (global / <code>undefined</code> in strict mode).</p>
+
+      <div class="this-vis" id="thisVis">
+        <div class="tv-tree">
+          <div class="tv-q"><span class="tv-question">How was the function called?</span></div>
+          <div class="tv-branches">
+            <div class="tv-branch" data-rule="new">
+              <div class="tv-edge">called with <code>new</code>?</div>
+              <div class="tv-result">this = <em>new instance</em></div>
+            </div>
+            <div class="tv-branch" data-rule="explicit">
+              <div class="tv-edge"><code>.call</code> · <code>.apply</code> · <code>.bind</code>?</div>
+              <div class="tv-result">this = <em>first&nbsp;arg</em></div>
+            </div>
+            <div class="tv-branch" data-rule="implicit">
+              <div class="tv-edge"><code>obj.method()</code> ?</div>
+              <div class="tv-result">this = <em>obj</em></div>
+            </div>
+            <div class="tv-branch" data-rule="arrow">
+              <div class="tv-edge">arrow function?</div>
+              <div class="tv-result">this = <em>outer (lexical)</em></div>
+            </div>
+            <div class="tv-branch" data-rule="default">
+              <div class="tv-edge">plain call</div>
+              <div class="tv-result">this = <em>undefined</em> / global</div>
+            </div>
+          </div>
+        </div>
+        <div class="tv-examples" id="tvExamples">
+          <button class="tv-ex" type="button" data-rule="new">new User("Ada")</button>
+          <button class="tv-ex" type="button" data-rule="explicit">greet.call({name:"Lin"})</button>
+          <button class="tv-ex" type="button" data-rule="implicit">user.greet()</button>
+          <button class="tv-ex" type="button" data-rule="arrow">() =&gt; this.x</button>
+          <button class="tv-ex" type="button" data-rule="default">const fn = user.greet; fn()</button>
+        </div>
+        <div class="tv-note-this" id="tvNote">Click a calling form to trace the rule that wins and see the resulting <b>this</b>.</div>
+      </div>
+
+      <div class="codeblock" data-file="this.js"><pre><code class="language-javascript">const user = {
+  name: "Ada",
+  greet() { return `hi, ${this.name}`; },
+  greetArrow: () => `hi, ${this?.name}`, // arrow: `this` is NOT user
+};
+user.greet();                 // "hi, Ada"   — implicit binding
+const fn = user.greet;
+fn();                         // "hi, undefined" — lost binding
+fn.call({ name: "Lin" });     // "hi, Lin"   — explicit binding
+user.greetArrow();            // "hi, undefined" — lexical `this`</code></pre></div>
+      <div class="callout namaste">
+        <span class="nlab"><span class="badge">NJS</span> Namaste JavaScript · Ep 5, 25</span>
+        <span class="ntitle">this — global, function, method, arrow &amp; DOM</span>
+        <ul>
+          <li><strong>Global:</strong> in a browser, <code>this === window</code>. Even an empty file boots a GEC, a global object, and <code>this</code>.</li>
+          <li><strong>Regular function:</strong> strict-mode <code>this</code> is <code>undefined</code>; sloppy mode falls back to global via "this substitution".</li>
+          <li><strong>Method:</strong> the object before the dot is <code>this</code>.</li>
+          <li><strong>Explicit:</strong> <code>.call</code> / <code>.apply</code> / <code>.bind</code> set <code>this</code> directly — handy to borrow one object's method for another.</li>
+          <li><strong>Arrows</strong> don't own a <code>this</code>; they capture it lexically. <code>.call</code> on an arrow can't change it.</li>
+          <li><strong>DOM handler</strong> on an inline <code>onclick</code> or non-arrow listener: <code>this</code> is the element.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="coercion">
+      <h3>Types &amp; coercion</h3>
+      <p>JavaScript has 7 primitives (<code>string</code>, <code>number</code>, <code>bigint</code>, <code>boolean</code>, <code>undefined</code>, <code>symbol</code>, <code>null</code>) plus objects. The friction comes from <strong>implicit coercion</strong> with <code>==</code> and <code>+</code>. The fix is almost always <code>===</code> and explicit conversion.</p>
+      <div class="codeblock" data-file="coercion.js"><pre><code class="language-javascript">1 + "2"        // "12"   — number coerced to string
+"5" - 2        // 3      — string coerced to number
+[] + {}        // "[object Object]"
+0 == ""        // true   — both coerce to 0/false
+0 === ""       // false  — strict: no coercion
+null == undefined  // true
+NaN === NaN    // false  — use Number.isNaN()
+typeof null    // "object" — a historical bug, kept for compatibility</code></pre></div>
+      <div class="callout tip"><span class="clab">Tip</span>Memorise the falsy set: <code>false, 0, -0, 0n, "", null, undefined, NaN</code>. Everything else is truthy — including <code>"0"</code>, <code>[]</code>, and <code>{}</code>.</div>
+      <div class="callout namaste">
+        <span class="nlab"><span class="badge">NJS</span> Namaste JavaScript · Ep 6</span>
+        <span class="ntitle">undefined vs not defined</span>
+        <ul>
+          <li><strong>undefined</strong> = declared, no value yet (placeholder from the memory phase).</li>
+          <li><strong>not defined</strong> = never declared anywhere → ReferenceError.</li>
+          <li>JS is loosely typed: a binding can hold any type; the variable has no type, the value does.</li>
+          <li>Never assign <code>undefined</code> manually. Use <code>null</code> when you mean "explicitly no value".</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="event-loop">
+      <h3>The event loop <span style="font-family:var(--mono);font-size:12px;color:var(--js-deep)">★ signature</span></h3>
+      <p>JavaScript is single-threaded: one call stack, one thing at a time. Concurrency comes from the <strong>runtime</strong> — Web APIs run timers and I/O off-thread, then hand callbacks back through two queues. The rule that trips up everyone: after each task, the loop <strong>drains the entire microtask queue</strong> (promises, <code>queueMicrotask</code>) before touching the next macrotask (<code>setTimeout</code>, events).</p>
+
+      <div class="eventloop" id="eventloop">
+        <div class="el-controls">
+          <button class="el-btn primary" id="elNext" type="button">Step ▸</button>
+          <button class="el-btn" id="elAuto" type="button">Auto-play</button>
+          <button class="el-btn" id="elReset" type="button">Reset</button>
+          <span class="src">trace: 4 statements</span>
+        </div>
+        <div class="el-stage">
+          <div class="el-col stackcol"><h5>Call stack</h5><div class="stack" id="elStack"></div></div>
+          <div class="el-col q"><h5>Web APIs</h5><div class="stack" id="elApi"></div></div>
+          <div class="el-col q micro"><h5>Microtask queue</h5><div class="stack" id="elMicro"></div></div>
+          <div class="el-col q macro"><h5>Macrotask queue</h5><div class="stack" id="elMacro"></div></div>
+        </div>
+        <div class="el-progress"><i id="elBar"></i></div>
+        <div class="el-note" id="elNote">Press <b>Step ▸</b> to walk through the program below, frame by frame.</div>
+        <div class="el-console" id="elConsole"><span class="lab">console output</span><div id="elOut"></div></div>
+      </div>
+
+      <div class="codeblock" data-file="event-loop-demo.js"><pre><code class="language-javascript">console.log("start");
+setTimeout(() => console.log("timeout"), 0);   // macrotask
+Promise.resolve().then(() => console.log("promise")); // microtask
+console.log("end");
+// Output order: start, end, promise, timeout</code></pre></div>
+      <div class="callout namaste">
+        <span class="nlab"><span class="badge">NJS</span> Namaste JavaScript · Ep 15–17</span>
+        <span class="ntitle">Web APIs, callback queue, microtask queue &amp; trust issues</span>
+        <ul>
+          <li><code>setTimeout</code>, DOM APIs, <code>fetch</code>, <code>console</code> — none are part of JS. They're browser superpowers accessed via the global object.</li>
+          <li>Path of an async callback: register in the Web API env → wait for the trigger → land in a queue → event loop pushes to call stack when empty.</li>
+          <li><strong>Microtask queue beats the callback queue.</strong> A runaway microtask producer can starve the callback queue.</li>
+          <li>setTimeout's delay is a <em>minimum</em>, not a guarantee. A busy stack delays the callback arbitrarily.</li>
+          <li>setTimeout(fn, 0) — useful "defer until stack drains" idiom.</li>
+          <li>V8 pipeline: Parse → AST · Compile (Ignition + TurboFan, JIT) · Execute (heap + stack, GC via Orinoco mark-and-sweep).</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="vmodal" id="vmodal" role="dialog" aria-modal="true" aria-label="Video player">
+  <div class="vinner">
+    <button class="vclose" id="vclose" aria-label="Close video">Close ✕</button>
+    <iframe id="vframe" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="frow">
+    <div style="max-width:420px"><b style="font-size:18px">runtime<span style="color:var(--js-deep)">.</span></b><p style="margin:8px 0 0">Track 01 — Fundamentals. Use the sidebar to jump between tracks.</p></div>
+    <div class="add"><b>Next: </b> <a href="./oop.html">Track 02 — Object-oriented JavaScript →</a></div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-clike.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/visualizers.js"></script>
+</body>
+</html>

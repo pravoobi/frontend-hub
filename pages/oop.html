@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OOP JavaScript — runtime.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-root="../">
+
+<header class="topbar">
+  <button class="iconbtn" id="menuBtn" aria-label="Toggle menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="brand" href="../index.html"><span class="glyph">JS</span>runtime<span class="dot">.</span></a>
+  <div class="spacer"></div>
+  <div class="searchwrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input id="topSearch" type="search" placeholder="Filter topics…" autocomplete="off">
+  </div>
+  <button class="iconbtn" id="themeBtn" aria-label="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</header>
+<div class="scrim" id="scrim"></div>
+
+<div class="layout">
+  <aside class="sidebar"><nav id="nav"></nav></aside>
+
+  <main>
+    <section class="section" id="oop">
+      <span class="eyebrow">Track 02 — Object-oriented JavaScript</span>
+      <h2>Objects, prototypes &amp; classes</h2>
+      <p class="lede">JavaScript's object model is prototypal, not classical. <code>class</code> is syntax over prototype links. Understanding the chain lets you reason about inheritance, <code>instanceof</code>, and performance with confidence.</p>
+    </section>
+
+    <section class="section" id="prototypes">
+      <h3>Prototypes &amp; the prototype chain</h3>
+      <p>Every object has a hidden link (<code>[[Prototype]]</code>, exposed as <code>__proto__</code>) to another object. When you read a property that's missing, the engine walks up this chain until it finds it or hits <code>null</code>. That walk <em>is</em> inheritance.</p>
+      <div class="diagram"><div class="proto-chain">
+        <div class="pnode lit"><div class="pt">instance</div><div class="pv">dog</div></div>
+        <div class="parrow"><span class="lbl">__proto__</span><svg viewBox="0 0 60 14"><path d="M0 7H52M52 7l-6-4M52 7l-6 4" stroke="currentColor" fill="none" stroke-width="1.5"/></svg></div>
+        <div class="pnode"><div class="pt">Dog.prototype</div><div class="pv">{ bark }</div></div>
+        <div class="parrow"><span class="lbl">__proto__</span><svg viewBox="0 0 60 14"><path d="M0 7H52M52 7l-6-4M52 7l-6 4" stroke="currentColor" fill="none" stroke-width="1.5"/></svg></div>
+        <div class="pnode"><div class="pt">Object.prototype</div><div class="pv">{ toString }</div></div>
+        <div class="parrow"><span class="lbl">__proto__</span><svg viewBox="0 0 60 14"><path d="M0 7H52M52 7l-6-4M52 7l-6 4" stroke="currentColor" fill="none" stroke-width="1.5"/></svg></div>
+        <div class="pnode"><div class="pt">end</div><div class="pv">null</div></div>
+      </div></div>
+      <div class="codeblock" data-file="prototype.js"><pre><code class="language-javascript">function Dog(name) { this.name = name; }
+Dog.prototype.bark = function () { return `${this.name}: woof`; };
+
+const dog = new Dog("Rex");
+dog.bark();                              // "Rex: woof" — found on Dog.prototype
+dog.toString();                          // found on Object.prototype
+Object.getPrototypeOf(dog) === Dog.prototype;  // true
+dog.hasOwnProperty("name");              // true  — own property
+dog.hasOwnProperty("bark");              // false — inherited</code></pre></div>
+    </section>
+
+    <section class="section" id="classes">
+      <h3>Classes, inheritance &amp; private fields</h3>
+      <p>The <code>class</code> keyword (ES6) is the ergonomic way to set up the same prototype wiring. Modern classes also support <strong>true private fields</strong> with <code>#</code>, static members, and getters/setters.</p>
+      <div class="codeblock" data-file="class.js"><pre><code class="language-javascript">class Animal {
+  #energy = 100;                 // private field — hard-enforced
+  constructor(name) { this.name = name; }
+  move(d) { this.#energy -= d; return `${this.name} moved ${d}m`; }
+  get energy() { return this.#energy; }   // getter
+  static create(name) { return new Animal(name); }  // static factory
+}
+
+class Dog extends Animal {
+  constructor(name) { super(name); }      // must call super first
+  move(d) { return "🐾 " + super.move(d); } // override + super call
+}
+
+const d = new Dog("Rex");
+d.move(20);          // "🐾 Rex moved 20m"
+d.energy;            // 80
+d.#energy;           // ✗ SyntaxError — private outside class</code></pre></div>
+      <div class="callout tip"><span class="clab">Mental model</span>Methods live once on <code>.prototype</code> and are shared by all instances; fields declared in the constructor are copied per instance. Prefer methods on the prototype for memory efficiency.</div>
+    </section>
+
+    <section class="section" id="composition">
+      <h3>Composition, mixins &amp; factories</h3>
+      <p>Deep inheritance trees get brittle. Two flexible alternatives: <strong>factory functions</strong> (closures for privacy, no <code>this</code> headaches) and <strong>mixins</strong> (compose behaviour by copying methods into a prototype).</p>
+      <div class="codeblock" data-file="composition.js"><pre><code class="language-javascript">// Factory — no `new`, no `this`, private state via closure
+function createStack() {
+  const items = [];
+  return {
+    push: (x) => (items.push(x), undefined),
+    pop:  () => items.pop(),
+    get size() { return items.length; },
+  };
+}
+
+// Mixin — compose capabilities
+const serializable = {
+  toJSON() { return JSON.stringify(this); },
+};
+class Config {}
+Object.assign(Config.prototype, serializable);</code></pre></div>
+    </section>
+  </main>
+</div>
+
+<div class="vmodal" id="vmodal" role="dialog" aria-modal="true" aria-label="Video player">
+  <div class="vinner">
+    <button class="vclose" id="vclose" aria-label="Close video">Close ✕</button>
+    <iframe id="vframe" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  </div>
+</div>
+
+<footer class="footer"><div class="frow">
+  <div style="max-width:420px"><b style="font-size:18px">runtime<span style="color:var(--js-deep)">.</span></b><p style="margin:8px 0 0">Track 02 — Object-oriented JavaScript.</p></div>
+  <div class="add"><b>Prev: </b><a href="./fundamentals.html">Track 01 — Fundamentals</a> &nbsp;·&nbsp; <b>Next: </b><a href="./advanced.html">Track 03 — Advanced JS →</a></div>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-clike.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

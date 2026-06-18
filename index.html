@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Runtime — Deep-dive JavaScript &amp; interview prep</title>
+<meta name="description" content="Deep-dive JavaScript fundamentals, OOP, advanced JS, ECMAScript features, React, Redux, and frontend interview prep: machine coding, UI coding, JS coding, and DSA." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body data-root="">
+
+<!-- ============================== TOPBAR ============================== -->
+<header class="topbar">
+  <button class="iconbtn" id="menuBtn" aria-label="Toggle menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <a class="brand" href="./index.html"><span class="glyph">JS</span>runtime<span class="dot">.</span></a>
+  <div class="spacer"></div>
+  <div class="searchwrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input id="topSearch" type="search" placeholder="Filter topics…" aria-label="Filter topics" autocomplete="off">
+  </div>
+  <button class="iconbtn" id="themeBtn" aria-label="Toggle theme">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+</header>
+
+<div class="scrim" id="scrim"></div>
+
+<div class="layout" id="top">
+  <aside class="sidebar" id="sidebar"><nav id="nav"></nav></aside>
+
+  <main>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="kicker">
+            <span class="tag lit">deep dives</span>
+            <span class="tag">react · redux</span>
+            <span class="tag">interview prep</span>
+            <span class="tag">es2025 ready</span>
+          </div>
+          <h1>Understand <em>how</em> JavaScript runs — then ace the <span class="swap">interview</span>.</h1>
+          <p class="lede">A deep-dive reference for JavaScript, React, Redux, every ECMAScript feature — paired with machine, UI, JS, and DSA coding rounds. Built to be read, run, and remembered.</p>
+          <div class="cta">
+            <a class="btn btn-primary" href="./pages/fundamentals.html">Start with fundamentals</a>
+            <a class="btn btn-ghost" href="./pages/interview.html">Jump to interview prep</a>
+          </div>
+          <div class="stats">
+            <div class="stat"><div class="n">8</div><div class="l">tracks</div></div>
+            <div class="stat"><div class="n">60+</div><div class="l">deep dives</div></div>
+            <div class="stat"><div class="n">80+</div><div class="l">interview problems</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="term" aria-hidden="true">
+            <div class="bar"><i></i><i></i><i></i><span>~/runtime — node</span></div>
+            <div class="body" id="termBody"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRACK CARDS -->
+    <section class="section" id="tracks">
+      <span class="eyebrow">All tracks</span>
+      <h2>Eight tracks, one consistent layout</h2>
+      <p class="lede">Each track lives on its own page so it stays small, fast to load, and easy to extend. The sidebar gives you cross-track navigation everywhere.</p>
+
+      <div class="trackgrid">
+        <a class="trackcard" href="./pages/fundamentals.html">
+          <span class="tn">Track 01</span><h3>Fundamentals</h3>
+          <p>Execution context, hoisting, scope &amp; closures, <code>this</code>, type coercion, and the event loop.</p>
+          <div class="tt"><span>7 sections</span><span>interactive visualizers</span></div>
+          <svg class="arr" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a class="trackcard" href="./pages/oop.html">
+          <span class="tn">Track 02</span><h3>Object-oriented JS</h3>
+          <p>Prototype chain, classes &amp; private fields, composition, mixins, and factory functions.</p>
+          <div class="tt"><span>4 sections</span><span>prototype diagram</span></div>
+          <svg class="arr" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a class="trackcard" href="./pages/advanced.html">
+          <span class="tn">Track 03</span><h3>Advanced JS</h3>
+          <p>Promises &amp; async/await, generators, functional patterns, debounce/throttle, modules.</p>
+          <div class="tt"><span>6 sections</span><span>polyfills inside</span></div>
+          <svg class="arr" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a class="trackcard" href="./pages/ecmascript.html">
+          <span class="tn">Track 04</span><h3>ECMAScript features</h3>
+          <p>ES2015 → ES2025, year by year. Optional chaining, iterator helpers, Set algebra, more.</p>
+          <div class="tt"><span>5 sections</span><span>up to ES2025</span></div>
+          <svg class="arr" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a class="trackcard" href="./pages/react.html">
+          <span class="tn">Track 05</span><h3>React</h3>
+          <p>Components &amp; JSX, props/state, the hook API, useEffect, memoization, context, Fiber.</p>
+          <div class="tt"><span>8 sections</span><span>JSX playground</span></div>
+          <svg class="arr" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a class="trackcard" href="./pages/redux.html">
+          <span class="tn">Track 06</span><h3>Redux</h3>
+          <p>Three principles, classic store, Redux Toolkit, async thunks, React-Redux hooks.</p>
+          <div class="tt"><span>7 sections</span><span>RTK-first</span></div>
+          <svg class="arr" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a class="trackcard" href="./pages/playground.html">
+          <span class="tn">Track 07</span><h3>Code playground</h3>
+          <p>Sandboxed editor with two modes — plain JS or React/JSX. Run anything, console captured.</p>
+          <div class="tt"><span>JS + React</span><span>localStorage</span></div>
+          <svg class="arr" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a class="trackcard" href="./pages/interview.html">
+          <span class="tn">Track 08</span><h3>Interview prep</h3>
+          <p>80+ problems across machine coding, React, UI, JS polyfills, and DSA — with completion tracking.</p>
+          <div class="tt"><span>80+ problems</span><span>videos inside</span></div>
+          <svg class="arr" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a class="trackcard" href="./pages/namaste.html">
+          <span class="tn">Companion</span><h3>Namaste JS notes</h3>
+          <p>Akshay Saini's 25-episode series condensed — each card jumps to the matching deep-dive section.</p>
+          <div class="tt"><span>25 episodes</span><span>linked PDF</span></div>
+          <svg class="arr" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- video modal (lives on every page for portability) -->
+<div class="vmodal" id="vmodal" role="dialog" aria-modal="true" aria-label="Video player">
+  <div class="vinner">
+    <button class="vclose" id="vclose" aria-label="Close video">Close ✕</button>
+    <iframe id="vframe" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="frow">
+    <div style="max-width:420px">
+      <b style="font-size:18px">runtime<span style="color:var(--js-deep)">.</span></b>
+      <p style="margin:8px 0 0">A living, static reference for deep JavaScript, React, Redux, and frontend interview prep. No build step — pure HTML/CSS/JS.</p>
+    </div>
+    <div class="add">
+      <b style="display:block;margin-bottom:6px">Add a topic in 30 seconds</b>
+      Each track is its own HTML file under <code>pages/</code>. Sidebar links + sections come from <code>assets/data.js</code>.<br>
+      Companion notes: <a href="./namaste-javascript-notes.pdf" target="_blank" rel="noopener">namaste-javascript-notes.pdf</a>.
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-clike.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-jsx.min.js"></script>
+<script src="./assets/data.js"></script>
+<script src="./assets/app.js"></script>
+<script src="./assets/visualizers.js"></script>
+</body>
+</html>

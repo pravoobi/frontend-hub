@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Redux — runtime.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-root="../">
+
+<header class="topbar">
+  <button class="iconbtn" id="menuBtn" aria-label="Toggle menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="brand" href="../index.html"><span class="glyph">JS</span>runtime<span class="dot">.</span></a>
+  <div class="spacer"></div>
+  <div class="searchwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="topSearch" type="search" placeholder="Filter topics…" autocomplete="off"></div>
+  <button class="iconbtn" id="themeBtn" aria-label="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</header>
+<div class="scrim" id="scrim"></div>
+
+<div class="layout">
+  <aside class="sidebar"><nav id="nav"></nav></aside>
+
+  <main>
+    <section class="section" id="redux">
+      <span class="eyebrow">Track 06 — Redux</span>
+      <h2>Redux — predictable state for complex apps</h2>
+      <p class="lede">A pattern (and a library) for centralising state into one store with predictable, traceable updates. <strong>Modern Redux = Redux Toolkit (RTK)</strong> — the classic boilerplate is mostly gone.</p>
+    </section>
+
+    <section class="section" id="redux-principles">
+      <h3>Three principles</h3>
+      <ol>
+        <li><strong>Single source of truth.</strong> The entire app state lives in one store — a plain JS object. Time-travel debugging and serialisation come for free.</li>
+        <li><strong>State is read-only.</strong> The only way to change it is to dispatch an <em>action</em> — a plain object describing <em>what happened</em>.</li>
+        <li><strong>Changes are made by pure reducers.</strong> A reducer takes the previous state and an action, and returns the next state — no mutation, no side effects.</li>
+      </ol>
+      <div class="callout tip"><span class="clab">When to reach for Redux</span>State shared across many distant components · complex update logic spanning multiple slices · need for time-travel debugging / serialisable state · a team that benefits from a strict, predictable update model. Otherwise, <code>useState</code>/<code>useReducer</code>/Context are usually enough.</div>
+    </section>
+
+    <section class="section" id="redux-store">
+      <h3>Store, actions &amp; reducers (the classic API)</h3>
+      <p>Worth understanding even if you'll mostly write RTK — every RTK piece is sugar over these primitives.</p>
+      <div class="codeblock" data-file="redux-classic.js"><pre><code class="language-javascript">import { createStore } from "redux";
+
+// 1. Reducer — pure function (state, action) => nextState
+function counter(state = { value: 0 }, action) {
+  switch (action.type) {
+    case "counter/inc": return { value: state.value + 1 };
+    case "counter/dec": return { value: state.value - 1 };
+    case "counter/add": return { value: state.value + action.payload };
+    default:            return state;     // unknown action → unchanged
+  }
+}
+
+// 2. Store — holds state, exposes dispatch / getState / subscribe
+const store = createStore(counter);
+
+// 3. Dispatch actions — the ONLY way to update
+store.dispatch({ type: "counter/inc" });
+store.dispatch({ type: "counter/add", payload: 5 });
+store.getState();    // { value: 6 }
+
+// 4. Subscribe — fires after every dispatch
+const unsub = store.subscribe(() => console.log(store.getState()));</code></pre></div>
+    </section>
+
+    <section class="section" id="redux-rtk">
+      <h3>Redux Toolkit &amp; <code>createSlice</code></h3>
+      <p>RTK is the official, opinionated Redux. <code>createSlice</code> generates action creators and a reducer from one declaration, and uses <strong>Immer</strong> under the hood so you can "mutate" draft state safely — the produced reducer is still pure.</p>
+      <div class="codeblock" data-file="rtk-slice.js"><pre><code class="language-javascript">import { createSlice, configureStore } from "@reduxjs/toolkit";
+
+const counter = createSlice({
+  name: "counter",
+  initialState: { value: 0 },
+  reducers: {
+    inc(state)      { state.value++; },              // looks mutable, isn't
+    dec(state)      { state.value--; },
+    add(state, act) { state.value += act.payload; },
+  },
+});
+
+export const { inc, dec, add } = counter.actions;    // auto-generated creators
+
+export const store = configureStore({
+  reducer: { counter: counter.reducer },             // mounts at state.counter
+  // configureStore also wires in thunk middleware + Redux DevTools by default
+});
+
+store.dispatch(inc());
+store.dispatch(add(5));
+store.getState();   // { counter: { value: 6 } }</code></pre></div>
+    </section>
+
+    <section class="section" id="redux-async">
+      <h3>Async work with <code>createAsyncThunk</code></h3>
+      <p>Reducers must stay pure, so async lives outside them. RTK's <code>createAsyncThunk</code> wraps a promise-returning function and auto-dispatches <code>pending</code>, <code>fulfilled</code>, and <code>rejected</code> actions you handle in <code>extraReducers</code>.</p>
+      <div class="codeblock" data-file="async-thunk.js"><pre><code class="language-javascript">import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+
+export const loadUser = createAsyncThunk(
+  "user/load",
+  async (id, thunkAPI) => {
+    const r = await fetch(`/api/users/${id}`, { signal: thunkAPI.signal });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return r.json();
+  }
+);
+
+const user = createSlice({
+  name: "user",
+  initialState: { data: null, status: "idle", error: null },
+  reducers: {},
+  extraReducers: (b) => {
+    b.addCase(loadUser.pending,   (s)    => { s.status = "loading"; s.error = null; })
+     .addCase(loadUser.fulfilled, (s, a) => { s.status = "ready"; s.data = a.payload; })
+     .addCase(loadUser.rejected,  (s, a) => { s.status = "error"; s.error = a.error.message; });
+  },
+});
+
+// In a component:
+const dispatch = useDispatch();
+useEffect(() => { dispatch(loadUser(42)); }, [dispatch]);</code></pre></div>
+    </section>
+
+    <section class="section" id="redux-react">
+      <h3>React-Redux — <code>Provider</code>, <code>useSelector</code>, <code>useDispatch</code></h3>
+      <p>The React bindings expose the store through three primitives. Selectors read; <code>useDispatch</code> writes; <code>Provider</code> makes the store available to any descendant.</p>
+      <div class="codeblock" data-file="react-redux.jsx"><pre><code class="language-jsx">import { Provider, useSelector, useDispatch } from "react-redux";
+import { store, inc, add } from "./store.js";
+
+function Root() {
+  return (
+    &lt;Provider store={store}&gt;
+      &lt;Counter /&gt;
+    &lt;/Provider&gt;
+  );
+}
+
+function Counter() {
+  // useSelector subscribes to the slice; re-renders only when its result changes (===)
+  const value = useSelector((s) =&gt; s.counter.value);
+  const dispatch = useDispatch();
+  return (
+    &lt;&gt;
+      &lt;p&gt;{value}&lt;/p&gt;
+      &lt;button onClick={() =&gt; dispatch(inc())}&gt;+1&lt;/button&gt;
+      &lt;button onClick={() =&gt; dispatch(add(5))}&gt;+5&lt;/button&gt;
+    &lt;/&gt;
+  );
+}
+
+// For object selections, pass shallowEqual to avoid spurious re-renders:
+import { shallowEqual } from "react-redux";
+const { name, email } = useSelector((s) =&gt; s.user, shallowEqual);</code></pre></div>
+      <div class="callout tip"><span class="clab">Selector hygiene</span>Keep selectors small and pure — they run on every dispatch. Move derived data into <code>reselect</code>'s <code>createSelector</code> for memoization. Avoid returning new object/array references unless the data actually changed.</div>
+    </section>
+
+    <section class="section" id="redux-vs">
+      <h3>Redux vs Context vs Zustand</h3>
+      <ul>
+        <li><strong>Context (built-in).</strong> Best for stable, app-wide values: theme, locale, current user. Re-renders every consumer when the value changes — not for high-frequency updates.</li>
+        <li><strong>Zustand / Jotai (minimal stores).</strong> Hooks-first APIs with near-zero boilerplate; great for small/medium apps. Selectors and shallow comparison built in.</li>
+        <li><strong>Redux Toolkit.</strong> Heaviest, most opinionated. Pays off when you need: time-travel debugging, complex async orchestration (RTK Query), team conventions enforced by structure, or undo/redo of arbitrary state.</li>
+      </ul>
+      <div class="callout gotcha"><span class="clab">Don't reach for Redux first</span>Start with local <code>useState</code>. Promote to lifted state when shared. Promote to Context for stable global values. Promote to a state library only when the cost of prop-drilling outweighs the library's tax. Most apps never need that last step.</div>
+    </section>
+  </main>
+</div>
+
+<div class="vmodal" id="vmodal"><div class="vinner"><button class="vclose" id="vclose">Close ✕</button><iframe id="vframe" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>
+
+<footer class="footer"><div class="frow">
+  <div style="max-width:420px"><b style="font-size:18px">runtime<span style="color:var(--js-deep)">.</span></b><p style="margin:8px 0 0">Track 06 — Redux.</p></div>
+  <div class="add"><b>Prev: </b><a href="./react.html">Track 05 — React</a> &nbsp;·&nbsp; <b>Next: </b><a href="./playground.html">Track 07 — Playground →</a></div>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-clike.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-jsx.min.js"></script>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

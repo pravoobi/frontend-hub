@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Advanced JavaScript — runtime.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-root="../">
+
+<header class="topbar">
+  <button class="iconbtn" id="menuBtn" aria-label="Toggle menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="brand" href="../index.html"><span class="glyph">JS</span>runtime<span class="dot">.</span></a>
+  <div class="spacer"></div>
+  <div class="searchwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="topSearch" type="search" placeholder="Filter topics…" autocomplete="off"></div>
+  <button class="iconbtn" id="themeBtn" aria-label="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</header>
+<div class="scrim" id="scrim"></div>
+
+<div class="layout">
+  <aside class="sidebar"><nav id="nav"></nav></aside>
+
+  <main>
+    <section class="section" id="advanced">
+      <span class="eyebrow">Track 03 — Advanced JavaScript</span>
+      <h2>Async, iteration &amp; functional patterns</h2>
+      <p class="lede">The toolkit that separates "writes JavaScript" from "thinks in JavaScript": promises, async/await, generators, and the functional utilities you'll be asked to build from scratch.</p>
+    </section>
+
+    <section class="section" id="promises">
+      <h3>Promises &amp; async/await</h3>
+      <p>A <strong>promise</strong> is a placeholder for a future value with three states: pending, fulfilled, rejected. <code>async/await</code> is syntax that lets you write promise chains as if they were synchronous — but each <code>await</code> still yields to the event loop.</p>
+      <div class="codeblock" data-file="async.js"><pre><code class="language-javascript">async function loadUser(id) {
+  try {
+    const res = await fetch(`/api/users/${id}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } catch (err) {
+    console.error("load failed:", err.message);
+    return null;
+  }
+}
+
+// Run in parallel — don't await sequentially when independent:
+const [a, b] = await Promise.all([loadUser(1), loadUser(2)]);</code></pre></div>
+      <h4>Combinators you must know</h4>
+      <ul>
+        <li><code>Promise.all</code> — all succeed, or reject on first failure.</li>
+        <li><code>Promise.allSettled</code> — wait for all, never short-circuits.</li>
+        <li><code>Promise.race</code> — settles with the first to settle (great for timeouts).</li>
+        <li><code>Promise.any</code> — first <em>fulfilled</em>; rejects only if all reject.</li>
+      </ul>
+      <div class="callout gotcha"><span class="clab">Gotcha</span><code>await</code> inside a <code>for</code> loop runs requests one at a time. For independent work, build an array of promises and <code>await Promise.all(...)</code>.</div>
+      <div class="callout namaste">
+        <span class="nlab"><span class="badge">NJS</span> Namaste JavaScript · Ep 20–24</span>
+        <span class="ntitle">Callbacks → Promises → async/await → Promise APIs</span>
+        <ul>
+          <li>Callback pains: <em>callback hell</em> (pyramid of doom) + <em>inversion of control</em> (you trust someone else's code to invoke yours correctly).</li>
+          <li>A Promise is a <em>placeholder for a future value</em> — pending until settled to fulfilled or rejected exactly once. Immutable after settling.</li>
+          <li>Chaining flattens the pyramid. Common pitfall: forgetting to <code>return</code> from a <code>.then</code> so the next link gets <code>undefined</code>.</li>
+          <li><code>await</code> doesn't <em>block</em> — it <em>suspends</em> the async function (which leaves the call stack) until the promise settles.</li>
+          <li>Independent awaits run their promises in parallel (creation triggers the work); awaits themselves serialise the reads. Wrap in <code>Promise.all</code> to keep the reads parallel too.</li>
+          <li>Four combinators: <code>all</code> (fail-fast), <code>allSettled</code> (safe), <code>race</code> (first settled wins), <code>any</code> (first fulfilled wins).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="generators">
+      <h3>Iterators &amp; generators</h3>
+      <p>Anything with a <code>[Symbol.iterator]</code> method is iterable (works in <code>for…of</code> and spread). <strong>Generators</strong> (<code>function*</code>) make iterators trivial to author and can produce lazy, infinite sequences by pausing at <code>yield</code>.</p>
+      <div class="codeblock" data-file="generators.js"><pre><code class="language-javascript">function* idGenerator() {
+  let id = 1;
+  while (true) yield id++;       // lazy + infinite, no memory blow-up
+}
+const ids = idGenerator();
+ids.next().value;   // 1
+ids.next().value;   // 2
+
+// Custom iterable
+const range = {
+  from: 1, to: 3,
+  *[Symbol.iterator]() {
+    for (let i = this.from; i <= this.to; i++) yield i;
+  },
+};
+[...range];         // [1, 2, 3]</code></pre></div>
+    </section>
+
+    <section class="section" id="functional">
+      <h3>Functional patterns: currying, compose, memoize</h3>
+      <p>These show up constantly in interviews because they exercise closures and higher-order functions at once.</p>
+      <div class="codeblock" data-file="functional.js"><pre><code class="language-javascript">// Curry: f(a)(b)(c) === f(a, b, c)
+const curry = (fn) =>
+  function curried(...args) {
+    return args.length >= fn.length
+      ? fn.apply(this, args)
+      : (...rest) => curried.apply(this, [...args, ...rest]);
+  };
+
+// Compose: right-to-left pipeline
+const compose = (...fns) => (x) => fns.reduceRight((acc, f) => f(acc), x);
+
+// Memoize: cache by serialized args
+const memoize = (fn) => {
+  const cache = new Map();
+  return (...args) => {
+    const key = JSON.stringify(args);
+    if (!cache.has(key)) cache.set(key, fn(...args));
+    return cache.get(key);
+  };
+};</code></pre></div>
+      <div class="callout namaste">
+        <span class="nlab"><span class="badge">NJS</span> Namaste JavaScript · Ep 13–14, 18–19</span>
+        <span class="ntitle">First-class functions, HOFs &amp; map/filter/reduce</span>
+        <ul>
+          <li>Functions are first-class: assignable, passable, returnable, storable — like any value.</li>
+          <li>HOFs take or return functions. <code>map</code>, <code>filter</code>, <code>reduce</code>, <code>setTimeout</code>, <code>addEventListener</code> — all HOFs.</li>
+          <li>Pick by shape: map (n → n), filter (n → ≤n), reduce (n → 1). Chain them as a top-to-bottom pipeline.</li>
+          <li>Callbacks: any function passed to be invoked later, sync or async. DOM listeners are a common memory-leak source — remove when done.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="perf-patterns">
+      <h3>Debounce, throttle &amp; deep clone</h3>
+      <p>The three utilities most likely to appear in a JS coding round. Know them cold and be able to explain the trade-offs.</p>
+      <div class="codeblock" data-file="rate-limit.js"><pre><code class="language-javascript">// Debounce — run only after calls stop for `wait` ms
+function debounce(fn, wait) {
+  let t;
+  return function (...args) {
+    clearTimeout(t);
+    t = setTimeout(() => fn.apply(this, args), wait);
+  };
+}
+
+// Throttle — run at most once per `wait` ms
+function throttle(fn, wait) {
+  let last = 0;
+  return function (...args) {
+    const now = Date.now();
+    if (now - last >= wait) { last = now; fn.apply(this, args); }
+  };
+}
+
+// Structured deep clone (modern, handles cycles, Maps, Dates)
+const copy = structuredClone(original);</code></pre></div>
+      <div class="callout tip"><span class="clab">When to use which</span><strong>Debounce</strong> for "wait until they're done" (search-as-you-type, resize). <strong>Throttle</strong> for "regular cadence" (scroll, mousemove, rate-limited APIs).</div>
+    </section>
+
+    <section class="section" id="modules">
+      <h3>Modules &amp; the runtime model</h3>
+      <p>ES modules are statically analysed, support tree-shaking, and run in strict mode with their own scope. Imports are <em>live bindings</em>, not copies. Top-level <code>await</code> is allowed in modules.</p>
+      <div class="codeblock" data-file="modules.js"><pre><code class="language-javascript">// math.js
+export const add = (a, b) => a + b;
+export default function mul(a, b) { return a * b; }
+
+// app.js
+import mul, { add } from "./math.js";
+import * as math from "./math.js";
+const lazy = await import("./heavy.js");  // dynamic, code-split</code></pre></div>
+    </section>
+  </main>
+</div>
+
+<div class="vmodal" id="vmodal"><div class="vinner"><button class="vclose" id="vclose">Close ✕</button><iframe id="vframe" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>
+
+<footer class="footer"><div class="frow">
+  <div style="max-width:420px"><b style="font-size:18px">runtime<span style="color:var(--js-deep)">.</span></b><p style="margin:8px 0 0">Track 03 — Advanced JavaScript.</p></div>
+  <div class="add"><b>Prev: </b><a href="./oop.html">Track 02 — OOP</a> &nbsp;·&nbsp; <b>Next: </b><a href="./ecmascript.html">Track 04 — ECMAScript →</a></div>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-clike.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

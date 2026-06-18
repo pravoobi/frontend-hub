@@ -1,0 +1,15 @@
+# Local agent / editor state
+.claude/
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Local-only single-file backup of the pre-split site
+runtime-legacy.html
+
+# Scratch / extraction artefacts
+_notes.txt
+_notes2.txt

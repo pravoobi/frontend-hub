@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Namaste JS digest — runtime.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-root="../">
+
+<header class="topbar">
+  <button class="iconbtn" id="menuBtn" aria-label="Toggle menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="brand" href="../index.html"><span class="glyph">JS</span>runtime<span class="dot">.</span></a>
+  <div class="spacer"></div>
+  <div class="searchwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="topSearch" type="search" placeholder="Filter topics…" autocomplete="off"></div>
+  <button class="iconbtn" id="themeBtn" aria-label="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</header>
+<div class="scrim" id="scrim"></div>
+
+<div class="layout">
+  <aside class="sidebar"><nav id="nav"></nav></aside>
+
+  <main>
+    <section class="section" id="namaste">
+      <span class="eyebrow">Companion notes</span>
+      <h2>Namaste JavaScript — episode digest</h2>
+      <p class="lede">A condensed walk-through of Akshay Saini's <em>Namaste JavaScript</em> series. Each card holds the one-sentence takeaway and jumps to the matching deep-dive section. The full annotated PDF lives next to this file.</p>
+      <div class="njs-header">
+        <p style="margin:0">25 episodes · paired with the deep-dive sections.</p>
+        <a class="pdfbtn" href="../namaste-javascript-notes.pdf" target="_blank" rel="noopener">📄 Open the full PDF ↗</a>
+      </div>
+      <div class="njs-list" id="njsList"></div>
+    </section>
+  </main>
+</div>
+
+<div class="vmodal" id="vmodal"><div class="vinner"><button class="vclose" id="vclose">Close ✕</button><iframe id="vframe" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>
+
+<footer class="footer"><div class="frow">
+  <div style="max-width:420px"><b style="font-size:18px">runtime<span style="color:var(--js-deep)">.</span></b><p style="margin:8px 0 0">Companion notes — Namaste JS, 25 episodes.</p></div>
+  <div class="add">Source PDF: <a href="../namaste-javascript-notes.pdf" target="_blank" rel="noopener">namaste-javascript-notes.pdf</a></div>
+</div></footer>
+
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

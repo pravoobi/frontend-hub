@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Code playground — runtime.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-root="../">
+
+<header class="topbar">
+  <button class="iconbtn" id="menuBtn" aria-label="Toggle menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="brand" href="../index.html"><span class="glyph">JS</span>runtime<span class="dot">.</span></a>
+  <div class="spacer"></div>
+  <div class="searchwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="topSearch" type="search" placeholder="Filter topics…" autocomplete="off"></div>
+  <button class="iconbtn" id="themeBtn" aria-label="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</header>
+<div class="scrim" id="scrim"></div>
+
+<div class="layout">
+  <aside class="sidebar"><nav id="nav"></nav></aside>
+
+  <main>
+    <section class="section" id="playground">
+      <span class="eyebrow">Track 07 — Practice</span>
+      <h2>Code playground</h2>
+      <p class="lede">A live, sandboxed editor with two modes — <b>JS</b> and <b>React (JSX)</b>. Type code or hit <b>Try ▸</b> on any snippet across the site, then <b>Run ▸</b> to see the result. Your code is saved to <code>localStorage</code> per language.</p>
+
+      <div class="playground">
+        <div class="pg-bar">
+          <span class="lbl" id="pgFname">playground.js</span>
+          <select id="pgLang" class="lang" aria-label="Language mode">
+            <option value="js">JS</option>
+            <option value="react">React (JSX)</option>
+          </select>
+          <select id="pgExamples" aria-label="Load an example">
+            <option value="">Load example…</option>
+          </select>
+          <button id="pgReset" type="button" title="Reset to the default starter">Reset</button>
+          <button id="pgClear" type="button" title="Clear the console output">Clear</button>
+          <button id="pgRun" type="button" class="run" title="Run (Ctrl+Enter)">Run ▸</button>
+        </div>
+        <div class="pg-body">
+          <textarea id="pgEdit" class="pg-edit" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+          <div class="pg-out">
+            <div id="pgPreviewWrap" class="pg-preview-wrap"></div>
+            <div id="pgConsole" class="pg-console"><div class="placeholder">› console output appears here. Press Run ▸ or Ctrl+Enter.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="callout tip"><span class="clab">Tip</span>Runs inside a sandboxed <code>&lt;iframe&gt;</code> — no access to this page's DOM or storage. In <b>React mode</b> the iframe loads React 18 + Babel from a CDN (needs internet). Export a component named <code>App</code> and it auto-mounts to <code>#root</code>. <code>Ctrl/Cmd + Enter</code> runs.</div>
+    </section>
+  </main>
+</div>
+
+<div class="vmodal" id="vmodal"><div class="vinner"><button class="vclose" id="vclose">Close ✕</button><iframe id="vframe" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>
+
+<footer class="footer"><div class="frow">
+  <div style="max-width:420px"><b style="font-size:18px">runtime<span style="color:var(--js-deep)">.</span></b><p style="margin:8px 0 0">Track 07 — Playground.</p></div>
+  <div class="add"><b>Prev: </b><a href="./redux.html">Track 06 — Redux</a> &nbsp;·&nbsp; <b>Next: </b><a href="./interview.html">Track 08 — Interview prep →</a></div>
+</div></footer>
+
+<script src="../assets/data.js"></script>
+<script src="../assets/starters.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/playground.js"></script>
+</body>
+</html>

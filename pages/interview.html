@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Interview prep — runtime.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-root="../">
+
+<header class="topbar">
+  <button class="iconbtn" id="menuBtn" aria-label="Toggle menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="brand" href="../index.html"><span class="glyph">JS</span>runtime<span class="dot">.</span></a>
+  <div class="spacer"></div>
+  <div class="searchwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="topSearch" type="search" placeholder="Filter topics…" autocomplete="off"></div>
+  <button class="iconbtn" id="themeBtn" aria-label="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</header>
+<div class="scrim" id="scrim"></div>
+
+<div class="layout">
+  <aside class="sidebar"><nav id="nav"></nav></aside>
+
+  <main>
+    <section class="section" id="interview">
+      <span class="eyebrow">Track 08 — Interview prep</span>
+      <h2>Frontend interview problem bank</h2>
+      <p class="lede">80+ problems across machine coding, React, UI coding, JS polyfills, and DSA. Filter by round, tick problems off as you finish — completion persists locally.</p>
+      <div class="filterbar" id="filterbar"></div>
+      <div class="problem-count" id="problemCount"></div>
+      <div class="cardgrid" id="problemGrid"></div>
+    </section>
+
+    <hr class="divider" style="margin-top:60px">
+
+    <section class="section" id="resources">
+      <span class="eyebrow">Watch &amp; learn</span>
+      <h2>Video resources</h2>
+      <p class="lede">Hand-picked talks &amp; courses. Cards with a YouTube ID open inline; others open a YouTube search in a new tab. Add your own video IDs in <code>assets/data.js</code>.</p>
+      <div class="videogrid" id="videoGrid"></div>
+    </section>
+  </main>
+</div>
+
+<div class="vmodal" id="vmodal" role="dialog" aria-modal="true" aria-label="Video player">
+  <div class="vinner">
+    <button class="vclose" id="vclose" aria-label="Close video">Close ✕</button>
+    <iframe id="vframe" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  </div>
+</div>
+
+<footer class="footer"><div class="frow">
+  <div style="max-width:420px"><b style="font-size:18px">runtime<span style="color:var(--js-deep)">.</span></b><p style="margin:8px 0 0">Track 08 — Interview prep.</p></div>
+  <div class="add"><b>Prev: </b><a href="./playground.html">Track 07 — Playground</a> &nbsp;·&nbsp; <a href="../index.html">← Back to home</a></div>
+</div></footer>
+
+<script src="../assets/data.js"></script>
+<script src="../assets/starters.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

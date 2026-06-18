@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>React — runtime.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-root="../">
+
+<header class="topbar">
+  <button class="iconbtn" id="menuBtn" aria-label="Toggle menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="brand" href="../index.html"><span class="glyph">JS</span>runtime<span class="dot">.</span></a>
+  <div class="spacer"></div>
+  <div class="searchwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="topSearch" type="search" placeholder="Filter topics…" autocomplete="off"></div>
+  <button class="iconbtn" id="themeBtn" aria-label="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</header>
+<div class="scrim" id="scrim"></div>
+
+<div class="layout">
+  <aside class="sidebar"><nav id="nav"></nav></aside>
+
+  <main>
+    <section class="section" id="react">
+      <span class="eyebrow">Track 05 — React</span>
+      <h2>React — components, hooks &amp; rendering</h2>
+      <p class="lede">React treats the screen as a function of state: <code>UI = f(state)</code>. Master the component model, the hook API that powers 95% of modern apps, and the reconciler that decides what to repaint.</p>
+    </section>
+
+    <section class="section" id="react-components">
+      <h3>Components &amp; JSX</h3>
+      <p>A component is a JavaScript function that returns JSX. <strong>JSX is syntactic sugar over <code>React.createElement</code></strong> — every tag becomes a function call. Components compose like functions. Names must be capitalised so JSX knows it's a component, not an HTML tag.</p>
+      <div class="codeblock" data-file="components.jsx"><pre><code class="language-jsx">// Function component — the modern way
+function Greeting({ name, mood = "happy" }) {
+  return (
+    &lt;section className="card"&gt;
+      &lt;h2&gt;Hello, {name}&lt;/h2&gt;
+      &lt;p&gt;You look {mood}.&lt;/p&gt;
+    &lt;/section&gt;
+  );
+}
+
+// Composition — components inside components
+function App() {
+  return (
+    &lt;&gt;
+      &lt;Greeting name="Ada" /&gt;
+      &lt;Greeting name="Lin" mood="curious" /&gt;
+    &lt;/&gt;
+  );
+}
+
+// Behind the scenes — JSX is just function calls
+React.createElement("section", { className: "card" },
+  React.createElement("h2", null, "Hello, ", name),
+  React.createElement("p", null, "You look ", mood, ".")
+);</code></pre></div>
+      <div class="callout tip"><span class="clab">JSX quirks</span><code>className</code> not <code>class</code>; <code>htmlFor</code> not <code>for</code>; all props camelCased (<code>onClick</code>, <code>tabIndex</code>). Expressions live in <code>{ … }</code>. Self-close every leaf tag.</div>
+    </section>
+
+    <section class="section" id="react-props-state">
+      <h3>Props vs state</h3>
+      <p><strong>Props</strong> flow <em>down</em> the tree and are <em>read-only</em>. <strong>State</strong> is local to a component and <em>mutable</em> through its setter. Re-rendering happens when state changes — never mutate state directly, always replace it.</p>
+      <div class="codeblock" data-file="state.jsx"><pre><code class="language-jsx">import { useState } from "react";
+
+function Counter() {
+  const [count, setCount] = useState(0);     // setter triggers a re-render
+  return (
+    &lt;button onClick={() =&gt; setCount(c =&gt; c + 1)}&gt;
+      Clicked {count} times
+    &lt;/button&gt;
+  );
+}
+
+// Functional update — use when the next state depends on the previous
+setCount(prev =&gt; prev + 1);
+
+// Immutable updates for objects/arrays
+setUser(u =&gt; ({ ...u, name: "Lin" }));      // ✅ replace
+setItems(xs =&gt; [...xs, newItem]);            // ✅ new array
+items.push(newItem);                          // ✗ never — React won't notice</code></pre></div>
+      <div class="callout gotcha"><span class="clab">Lifting state up</span>If two siblings need the same data, move the state into their nearest common ancestor and pass it down via props. State should live as close as possible to the components that read it — but no closer.</div>
+    </section>
+
+    <section class="section" id="react-hooks">
+      <h3>The hook API</h3>
+      <p>Hooks let function components hold state and tap into the React lifecycle. The four rules: <strong>only call hooks at the top level</strong>, <strong>only from React functions</strong>, names start with <code>use</code>, and they preserve order between renders.</p>
+      <div class="codeblock" data-file="hooks.jsx"><pre><code class="language-jsx">// useState — local state
+const [value, setValue] = useState(initial);
+
+// useEffect — side effects after render
+useEffect(() =&gt; { /* run */ ; return () =&gt; { /* cleanup */ }; }, [deps]);
+
+// useRef — mutable box that survives renders (and DOM refs)
+const inputRef = useRef(null);          // &lt;input ref={inputRef} /&gt;
+inputRef.current.focus();
+
+// useMemo — cache an expensive computation
+const sortedRows = useMemo(() =&gt; rows.toSorted(byName), [rows]);
+
+// useCallback — cache a function identity (for child memoization)
+const handleClick = useCallback((id) =&gt; remove(id), [remove]);
+
+// useReducer — for complex / multi-action state
+const [state, dispatch] = useReducer(reducer, initialState);
+
+// useContext — read a value from a provider above
+const theme = useContext(ThemeContext);
+
+// Custom hook — any function starting with `use` that calls hooks
+function useToggle(initial = false) {
+  const [on, setOn] = useState(initial);
+  return [on, () =&gt; setOn(v =&gt; !v)];
+}</code></pre></div>
+      <div class="callout tip"><span class="clab">Why the rules?</span>React tracks hooks by call order across renders. A conditional call would shift indices and corrupt every following hook's state. The ESLint <code>react-hooks</code> plugin catches violations.</div>
+    </section>
+
+    <section class="section" id="react-effects">
+      <h3>useEffect — side effects &amp; cleanup</h3>
+      <p><code>useEffect</code> runs <em>after</em> the DOM has been committed. The dependency array controls when it re-fires; the returned function cleans up before the next run (or unmount). Effects that subscribe to anything must clean up — that's where most React leaks live.</p>
+      <div class="codeblock" data-file="effects.jsx"><pre><code class="language-jsx">// 1) No deps — fires after EVERY render
+useEffect(() =&gt; { console.log("rendered"); });
+
+// 2) Empty deps — fires once after mount (and cleanup at unmount)
+useEffect(() =&gt; {
+  const id = setInterval(tick, 1000);
+  return () =&gt; clearInterval(id);   // 🧹 cleanup
+}, []);
+
+// 3) With deps — fires when any dep changes
+useEffect(() =&gt; {
+  const ctrl = new AbortController();
+  fetch(`/users/${id}`, { signal: ctrl.signal })
+    .then(r =&gt; r.json()).then(setUser);
+  return () =&gt; ctrl.abort();        // cancel stale fetches on rapid id change
+}, [id]);</code></pre></div>
+      <div class="callout gotcha"><span class="clab">StrictMode double-firing</span>In dev, React 18+ mounts each component twice on purpose to surface missing cleanups. If your effect breaks under StrictMode, you almost certainly forgot to clean up.</div>
+    </section>
+
+    <section class="section" id="react-perf">
+      <h3>Memoization &amp; rendering performance</h3>
+      <p>By default, React re-renders a component whenever its parent re-renders — fast and usually fine. When a render becomes measurably expensive, three tools reduce the work: <code>React.memo</code> (skip render if props are shallow-equal), <code>useMemo</code> (cache a value), <code>useCallback</code> (cache a function identity, mainly to help memoized children).</p>
+      <div class="codeblock" data-file="memo.jsx"><pre><code class="language-jsx">// React.memo — wraps a component; skip render if props didn't change
+const Row = React.memo(function Row({ item, onPick }) {
+  return &lt;li onClick={() =&gt; onPick(item.id)}&gt;{item.name}&lt;/li&gt;;
+});
+
+function List({ items }) {
+  // Without useCallback, onPick is a new function each render →
+  // Row.memo would still re-render. With useCallback the identity is stable.
+  const onPick = useCallback((id) =&gt; console.log(id), []);
+
+  // useMemo for the heavy compute, not for every value
+  const sorted = useMemo(() =&gt; items.toSorted((a, b) =&gt; a.name.localeCompare(b.name)),
+                         [items]);
+
+  return &lt;ul&gt;{sorted.map(it =&gt; &lt;Row key={it.id} item={it} onPick={onPick} /&gt;)}&lt;/ul&gt;;
+}
+
+// Code splitting — bundle the route, not the whole app
+const Settings = React.lazy(() =&gt; import("./Settings.jsx"));
+&lt;Suspense fallback={&lt;Spinner /&gt;}&gt;&lt;Settings /&gt;&lt;/Suspense&gt;</code></pre></div>
+      <div class="callout tip"><span class="clab">Don't pre-optimise</span>Measure first with the React DevTools Profiler. Most apps are fast enough without <code>memo</code>/<code>useMemo</code>; sprinkling them adds memory and indirection. Reach for them when a measurable hot path exists.</div>
+    </section>
+
+    <section class="section" id="react-context">
+      <h3>Context — passing values without prop-drilling</h3>
+      <p>The Context API lets a value flow to any descendant without manually threading props through each layer. Best for <em>infrequently-changing</em> data (theme, locale, current user). Frequently-changing context will re-render every consumer — for that, prefer a state library.</p>
+      <div class="codeblock" data-file="context.jsx"><pre><code class="language-jsx">import { createContext, useContext, useState } from "react";
+
+const ThemeCtx = createContext("light");
+
+function App() {
+  const [theme, setTheme] = useState("light");
+  return (
+    &lt;ThemeCtx.Provider value={{ theme, setTheme }}&gt;
+      &lt;Toolbar /&gt;
+    &lt;/ThemeCtx.Provider&gt;
+  );
+}
+
+function ThemedButton() {
+  const { theme, setTheme } = useContext(ThemeCtx);   // 4 levels deep — no props
+  return (
+    &lt;button data-theme={theme}
+            onClick={() =&gt; setTheme(t =&gt; t === "light" ? "dark" : "light")}&gt;
+      toggle
+    &lt;/button&gt;
+  );
+}</code></pre></div>
+      <div class="callout gotcha"><span class="clab">Re-render cost</span>Every consumer re-renders when the context value changes. Memoize the <code>value</code> object (<code>useMemo</code>) so a parent re-render doesn't create a new <code>{ theme, setTheme }</code> object each time.</div>
+    </section>
+
+    <section class="section" id="react-rendering">
+      <h3>Reconciliation, keys &amp; Fiber</h3>
+      <p>When state changes, React builds a new tree of elements and diffs it against the previous tree — this is <strong>reconciliation</strong>. The algorithm assumes elements of the same type at the same position are the same component. <strong>Keys</strong> tell React how to match list children across renders.</p>
+      <div class="codeblock" data-file="keys.jsx"><pre><code class="language-jsx">// ✗ Bad — using index as key
+items.map((it, i) =&gt; &lt;Row key={i} item={it} /&gt;)
+// On insert at index 0, every following row's key shifts → all remount.
+
+// ✓ Good — stable, unique id from the data
+items.map((it) =&gt; &lt;Row key={it.id} item={it} /&gt;)
+
+// Conditional rendering — short-circuit
+{isLoading &amp;&amp; &lt;Spinner /&gt;}
+{user ? &lt;Welcome name={user.name} /&gt; : &lt;SignIn /&gt;}
+
+// Fragment to return multiple roots without a wrapper element
+return &lt;&gt;&lt;Header /&gt;&lt;Main /&gt;&lt;/&gt;;</code></pre></div>
+      <p><strong>Fiber</strong> is React's internal work scheduler since v16. It splits rendering into small units so the browser can interleave repaints and user input — that's how Concurrent React (transitions, Suspense, <code>useDeferredValue</code>) became possible.</p>
+      <div class="callout tip"><span class="clab">Mental model</span>"Re-rendering" doesn't mean "re-painting the DOM" — it means re-running the component function and diffing. The real DOM is only touched where the diff shows a change.</div>
+    </section>
+  </main>
+</div>
+
+<div class="vmodal" id="vmodal"><div class="vinner"><button class="vclose" id="vclose">Close ✕</button><iframe id="vframe" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>
+
+<footer class="footer"><div class="frow">
+  <div style="max-width:420px"><b style="font-size:18px">runtime<span style="color:var(--js-deep)">.</span></b><p style="margin:8px 0 0">Track 05 — React.</p></div>
+  <div class="add"><b>Prev: </b><a href="./ecmascript.html">Track 04 — ECMAScript</a> &nbsp;·&nbsp; <b>Next: </b><a href="./redux.html">Track 06 — Redux →</a></div>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-clike.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-jsx.min.js"></script>
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>
